@@ -1,5 +1,5 @@
 proc import datafile="D:\Database\SHARE\Harmonized Respondents.sav" out=harmonized replace;run;
-proc import datafile="D:\Multidomain and PD\Results\Physical frailty\Physical frailty in SHARE.sav" out=raw_physical_frailty replace;run;
+proc import datafile="D:\Submitted\Multidomain and PD\Results\Physical frailty\Physical frailty in SHARE.sav" out=raw_physical_frailty replace;run;
 proc import datafile="D:\Database\SHARE\All Waves Coverscreen Release\sharewX_rel9-0-0_gv_allwaves_cv_r.sav" out=cross replace;run;
 proc sort data=harmonized;by mergeid;run;
 proc sort data=raw_physical_frailty;by mergeid;run;
@@ -13,8 +13,6 @@ length frailtyw6$20;if .<frailty_indexw6<0.1 then frailtyw6='Non-frailty';else i
 length frailtyw7$20;if .<frailty_indexw7<0.1 then frailtyw7='Non-frailty';else if 0.1=<frailty_indexw7<=0.21 then frailtyw7='Pre-frailty';else if frailty_indexw7>0.21 then frailtyw7='Frailty';
 length frailtyw8$20;if .<frailty_indexw8<0.1 then frailtyw8='Non-frailty';else if 0.1=<frailty_indexw8<=0.21 then frailtyw8='Pre-frailty';else if frailty_indexw8>0.21 then frailtyw8='Frailty';
 length frailtyw9$20;if .<frailty_indexw9<0.1 then frailtyw9='Non-frailty';else if 0.1=<frailty_indexw9<=0.21 then frailtyw9='Pre-frailty';else if frailty_indexw9>0.21 then frailtyw9='Frailty';
-length frailtyw5_sen$20;if .<frailty_indexw5_sen<0.1 then frailtyw5_sen='Non-frailty';else if 0.1=<frailty_indexw5_sen<=0.21 then frailtyw5_sen='Pre-frailty';else if frailty_indexw5_sen>0.21 then frailtyw5_sen='Frailty';
-keep mergeid frailtyw: frailty_indexw:;
 run;
 
 data depressive;
@@ -48,14 +46,11 @@ merge harmonized physical_frailty depressive cognition cross;
 by mergeid;
 
 if inw5=1;
+
 if rabmonth>. and rabyear>.;
 format birthdate date9.;birthdate=mdy(rabmonth,15,rabyear);
 format interviewdatew5 date9.;interviewdatew5=mdy(r5iwm,15,r5iwy);
-age=YRDIF(birthdate,interviewdatew5,'ACTUAL');
-if age>=50;
-age_group=1+floor((age-50)/5);
-if age_group<1 then age_group=1;
-else if age_group>7 then age_group=7;
+age=YRDIF(birthdate,interviewdatew5,'ACTUAL');if age>=50;
 
 sex=ragender;
 
@@ -91,16 +86,6 @@ else if r5drinkx in (2,3) then drink='Weekly';
 else if r5drinkx=4 then drink='Daily';
 if drink='' then drink='Missing';
 
-length socialactivity$10;
-if r5socyr=1 then socialactivity='Yearly';
-else if r5socyr=0 then socialactivity='No';
-if socialactivity='' then socialactivity='Missing';
-
-length livealone$32;
-if hh5hhres=1 then livealone='Yes';
-else if hh5hhres>1 then livealone='No';
-if livealone='' then livealone='Missing';
-
 if frailty_indexw5>.;
 if depressive_scorew5>.;
 if verbalw5+immediatew5+delayedw5>.;
@@ -112,7 +97,8 @@ if r8parkine=1 then PDw8=1;else if r8parkine=0 then PDw8=0;
 if r9parkine=1 then PDw9=1;else if r9parkine=0 then PDw9=0;
 
 if nmiss(PDw5)=0;
-if PDw5=0;if r5alzdeme=0;
+
+if r5alzdeme=0;
 
 array arr_PD[*] PDw5-PDw9;
 do i=1 to dim(arr_PD);
@@ -122,54 +108,65 @@ do i=1 to dim(arr_PD);
 	  end;
    end;
 end;drop i j;
+
+if max(of inw6-inw9)=1;
+
+if PDw5=0;
 run;
 
-proc sort data=baseline;by age_group ;run;
 proc means data=baseline noprint;
 var immediatew5;
-class age_group;
-output out=immediate_stats(where=(age_group ne .)) mean=immediate_mean std=immediate_std;
+output out=base_ref(drop=_type_ _freq_)
+mean=mu_base
+std=sd_base
+n=n_base;
 run;
-data SHARE_immediate;
-merge baseline(keep=mergeid age_group immediatew:) immediate_stats;
-by age_group;
-array immediate_array[*] immediatew:;
-do i=1 to dim(immediate_array);
-   immediate_array[i]=(immediate_array[i]-immediate_mean)/immediate_std;
+data immediate_z;
+if _n_ = 1 then set base_ref;
+set baseline;
+array mem[*] immediatew1-immediatew9;
+do i = 1 to dim(mem);
+   if not missing(mem[i]) and sd_base > 0 then mem[i] = (mem[i] - mu_base) / sd_base;
 end;
+drop i mu_base sd_base n_base;
 run;
-proc means data=baseline noprint;
+
+proc means data=immediate_z noprint;
 var delayedw5;
-class age_group;
-output out=delayed_stats(where=(age_group ne .)) mean=delayed_mean std=delayed_std;
+output out=base_ref(drop=_type_ _freq_)
+mean=mu_base
+std=sd_base
+n=n_base;
 run;
-data SHARE_delayed;
-merge baseline(keep=mergeid age_group delayedw:) delayed_stats;
-by age_group;
-array delayed_array[*] delayedw:;
-do i=1 to dim(delayed_array);
-   delayed_array[i]=(delayed_array[i]-delayed_mean)/delayed_std;
+data delayed_z;
+if _n_ = 1 then set base_ref;
+set immediate_z;
+array mem[*] delayedw1-delayedw9;
+do i = 1 to dim(mem);
+   if not missing(mem[i]) and sd_base > 0 then mem[i] = (mem[i] - mu_base) / sd_base;
 end;
+drop i mu_base sd_base n_base;
 run;
-proc means data=baseline noprint;
+
+proc means data=delayed_z noprint;
 var verbalw5;
-class age_group;
-output out=verbal_stats(where=(age_group ne .)) mean=verbal_mean std=verbal_std;
+output out=base_ref(drop=_type_ _freq_)
+mean=mu_base
+std=sd_base
+n=n_base;
 run;
-data SHARE_verbal;
-merge baseline(keep=mergeid age_group verbalw:) verbal_stats;
-by age_group;
-array verbal_array[*] verbalw:;
-do i=1 to dim(verbal_array);
-   verbal_array[i]=(verbal_array[i]-verbal_mean)/verbal_std;
+data verbal_z;
+if _n_ = 1 then set base_ref;
+set delayed_z;
+array mem[*] verbalw1-verbalw9;
+do i = 1 to dim(mem);
+   if not missing(mem[i]) and sd_base > 0 then mem[i] = (mem[i] - mu_base) / sd_base;
 end;
+drop i mu_base sd_base n_base;
 run;
-proc sort data=baseline;by mergeid;run;
-proc sort data=SHARE_immediate;by mergeid;run;
-proc sort data=SHARE_delayed;by mergeid;run;
-proc sort data=SHARE_verbal;by mergeid;run;
+
 data SHARE_cognition;
-merge baseline(drop=immediatew: delayedw: verbalw:) SHARE_immediate(keep=mergeid immediatew:) SHARE_delayed(keep=mergeid delayedw:) SHARE_verbal(keep=mergeid verbalw:);
+set verbal_z;
 by mergeid;
 cognitionw1=(immediatew1+delayedw1+verbalw1)/3;
 cognitionw2=(immediatew2+delayedw2+verbalw2)/3;
@@ -333,6 +330,19 @@ if r7iwy>. then do;format interviewdatew7 date9.;interviewdatew7=mdy(r7iwm,15,r7
 if r8iwy>. then do;format interviewdatew8 date9.;interviewdatew8=mdy(r8iwm,15,r8iwy);timew8=YRDIF(interviewdatew5,interviewdatew8,'ACTUAL');end;else timew8=7;
 if r9iwy>. then do;format interviewdatew9 date9.;interviewdatew9=mdy(r9iwm,15,r9iwy);timew9=YRDIF(interviewdatew5,interviewdatew9,'ACTUAL');end;else timew9=9;
 
+if radyear>. and radmonth=. then radmonth=6;
+format deathdate date9.;
+if radyear>. then do;
+   deathdate=mdy(radmonth,15,radyear);
+   new_death=1;
+   time_death=YRDIF(interviewdatew5,deathdate,'ACTUAL');
+end;
+else do;
+   new_death=0;
+   time_death=9;
+end;
+if time_death<0 then do;new_death=0;time_death=0.5;end;
+
 if max(of PDw6-PDw9)=1 then new_PD=1;else new_PD=0;
 if new_PD=1 then do;
    if PDw6=1 then time_PD=timew6;
@@ -348,8 +358,11 @@ else if new_PD=0 then do;
    else time_PD=timew6/2;
 end;
 run;
-proc freq data=baseline;
+proc freq data=SHARE_baseline;
 table sex;
+run;
+proc univariate data=SHARE_baseline;
+var frailty_indexw5;
 run;
 
 %macro Cox(data=,explist=,ref=,by=,outcomelist=);
@@ -373,7 +386,7 @@ run;
       %else %do;
          class &class/param=ref;
       %end;
-   model time_&outcome*new_&outcome(0)=&exp &covariate/rl eventcode=1;
+   model time_&outcome*new_&outcome(0)=&exp &covariate/rl ties=efron;
    ods output ParameterEstimates=myresults;
    run;
 
@@ -385,7 +398,7 @@ run;
          %else %do;
             class &by &class/param=ref;
          %end;
-      model time_&outcome*new_&outcome(0)=&exp|&by &covariate/rl eventcode=1;
+      model time_&outcome*new_&outcome(0)=&exp|&by &covariate/rl ties=efron;
 	  ods output ModelANOVA=myresults_p;
       run;
 
@@ -429,182 +442,9 @@ run;
 proc delete data=new_myresults2;
 run
 %mend;
-%let class=age_group sex residence education tertile_asset marital smoke drink;
-%let covariate=age_group sex residence education tertile_asset marital smoke drink;
+%let class=sex residence education tertile_asset marital smoke drink;
+%let covariate=age sex residence education tertile_asset marital smoke drink;
 %Cox(data=SHARE_baseline,explist=frailtyw5,ref=Non-frailty,outcomelist=PD);
 %Cox(data=SHARE_baseline,explist=depressivew5,ref=0,outcomelist=PD);
 %Cox(data=SHARE_baseline,explist=CIw5,ref=0,outcomelist=PD);
 %Cox(data=SHARE_baseline,explist=combinedw5,ref=Healthy,outcomelist=PD);
-%Cox(data=SHARE_baseline,explist=combinedw5,ref=Physical,outcomelist=PD);
-
-%Cox(data=SHARE_baseline,explist=frailtyw5,ref=Non-frailty,outcomelist=PD,by=sex);
-%Cox(data=SHARE_baseline,explist=depressivew5,ref=0,outcomelist=PD,by=sex);
-%Cox(data=SHARE_baseline,explist=CIw5,ref=0,outcomelist=PD,by=sex);
-%Cox(data=SHARE_baseline,explist=combinedw5,ref=Healthy,outcomelist=PD,by=sex);
-%Cox(data=SHARE_baseline,explist=combinedw5,ref=Physical,outcomelist=PD,by=sex);
-
-%Cox(data=SHARE_baseline,explist=frailtyw5_sen,ref=Non-frailty,outcomelist=PD);
-
-
-*Change;
-data SHARE_change;
-set SHARE_baseline;
-
-if frailtyw4='Frailty' then combinedw4_1=1;else if frailtyw4 ne '' then combinedw4_1=0;
-if depressivew4>=1 then combinedw4_2=1;else if depressivew4=0 then combinedw4_2=0;
-if CIw4>=1 then combinedw4_3=1;else if CIw4=0 then combinedw4_3=0;
-combinedw4_sum=combinedw4_1+combinedw4_2+combinedw4_3;if combinedw4_sum>=2 then combinedw4_sum=2;
-
-if frailtyw5='Frailty' then combinedw5_1=1;else if frailtyw5 ne '' then combinedw5_1=0;
-if depressivew5>=1 then combinedw5_2=1;else if depressivew5=0 then combinedw5_2=0;
-if CIw5>=1 then combinedw5_3=1;else if CIw5=0 then combinedw5_3=0;
-combinedw5_sum=combinedw5_1+combinedw5_2+combinedw5_3;if combinedw5_sum>=2 then combinedw5_sum=2;
-
-length change_combined$50;
-if combinedw4_sum=0 and combinedw5_sum=0 then change_combined='Persistent Healthy';
-else if combinedw4_sum=0 and combinedw5_sum=1 then change_combined='Healthy to Single';
-else if combinedw4_sum=0 and combinedw5_sum=2 then change_combined='Healthy to Combined';
-else if combinedw4_sum=1 and combinedw5_sum=0 then change_combined='Single to Healthy';
-else if combinedw4_sum=1 and combinedw5_sum=1 then change_combined='Persistent Single';
-else if combinedw4_sum=1 and combinedw5_sum=2 then change_combined='Single to Combined';
-else if combinedw4_sum=2 and combinedw5_sum=0 then change_combined='Combined to Healthy';
-else if combinedw4_sum=2 and combinedw5_sum=1 then change_combined='Combined to Single';
-else if combinedw4_sum=2 and combinedw5_sum=2 then change_combined='Persistent Combined';
-
-if not missing(change_combined);
-
-length change_frailty$50;
-if frailtyw4='Non-frailty' and frailtyw5='Non-frailty' then change_frailty='Persistent Non-frailty';
-else if frailtyw4='Non-frailty' and frailtyw5='Pre-frailty' then change_frailty='Non-frailty to Pre-frailty';
-else if frailtyw4='Non-frailty' and frailtyw5='Frailty' then change_frailty='Non-frailty to Frailty';
-else if frailtyw4='Pre-frailty' and frailtyw5='Non-frailty' then change_frailty='Pre-frailty to Non-frailty';
-else if frailtyw4='Pre-frailty' and frailtyw5='Pre-frailty' then change_frailty='Persistent Pre-frailty';
-else if frailtyw4='Pre-frailty' and frailtyw5='Frailty' then change_frailty='Pre-frailty to Frailty';
-else if frailtyw4='Frailty' and frailtyw5='Non-frailty' then change_frailty='Frailty to Non-frailty';
-else if frailtyw4='Frailty' and frailtyw5='Pre-frailty' then change_frailty='Frailty to Pre-frailty';
-else if frailtyw4='Frailty' and frailtyw5='Frailty' then change_frailty='Persistent Frailty';
-change_frailty_score=frailty_indexw5-frailty_indexw4;
-
-length change_depressive$50;
-if depressivew4=0 and depressivew5=0 then change_depressive='Persistent No';
-else if depressivew4=0 and depressivew5=1 then change_depressive='No to Mild';
-else if depressivew4=0 and depressivew5=2 then change_depressive='No to Severe';
-else if depressivew4=1 and depressivew5=0 then change_depressive='Mild to No';
-else if depressivew4=1 and depressivew5=1 then change_depressive='Persistent Mild';
-else if depressivew4=1 and depressivew5=2 then change_depressive='Mild to Severe';
-else if depressivew4=2 and depressivew5=0 then change_depressive='Severe to No';
-else if depressivew4=2 and depressivew5=1 then change_depressive='Severe to Mild';
-else if depressivew4=2 and depressivew5=2 then change_depressive='Persistent Severe';
-change_depressive_score=depressive_scorew5-depressive_scorew4;
-
-length change_CI$50;
-if CIw4=0 and CIw5=0 then change_CI='Persistent No';
-else if CIw4=0 and CIw5=1 then change_CI='No to Mild';
-else if CIw4=0 and CIw5=2 then change_CI='No to Severe';
-else if CIw4=1 and CIw5=0 then change_CI='Mild to No';
-else if CIw4=1 and CIw5=1 then change_CI='Persistent Mild';
-else if CIw4=1 and CIw5=2 then change_CI='Mild to Severe';
-else if CIw4=2 and CIw5=0 then change_CI='Severe to No';
-else if CIw4=2 and CIw5=1 then change_CI='Severe to Mild';
-else if CIw4=2 and CIw5=2 then change_CI='Persistent Severe';
-change_cognition_score=cognitionw5-cognitionw4;
-run;
-proc freq data=SHARE_change;
-table change_combined change_frailty change_depressive change_CI;
-run;
-
-%macro Cox(data=,explist=,ref=,by=,outcomelist=);
-%do i=1 %to %sysfunc(countw(&explist));
-%do j=1 %to %sysfunc(countw(&outcomelist));
-   %let exp=%scan(&explist, &i);
-   %let outcome=%scan(&outcomelist, &j);
-   %if "&by" ne "" %then %do;
-      proc sort data=&data;
-      by &by;
-      run;
-      proc phreg data=&data;
-      by &by;
-   %end;
-   %else %do;
-      proc phreg data=&data;
-   %end;
-      %if "&ref" ne "" %then %do;
-         class &exp(ref="&ref") &class/param=ref;
-      %end;
-      %else %do;
-         class &class/param=ref;
-      %end;
-   model time_&outcome*new_&outcome(0)=&exp &covariate/rl eventcode=1;
-   ods output ParameterEstimates=myresults;
-   run;
-
-   %if "&by" ne "" %then %do;
-      proc phreg data=&data;
-         %if "&ref" ne "" %then %do;
-            class &exp(ref="&ref") &by &class/param=ref;
-         %end;
-         %else %do;
-            class &by &class/param=ref;
-         %end;
-      model time_&outcome*new_&outcome(0)=&exp|&by &covariate/rl eventcode=1;
-	  ods output ModelANOVA=myresults_p;
-      run;
-
-      data p;
-      set myresults_p;
-      length param$20;
-      param=lowcase(Effect);
-      if index(param,"*")>0;
-      keep param ProbChiSq;
-      run;
-      proc append base=p2 data=p;
-      run;
-   %end;
-
-   data new_myresults;
-   set myresults;
-   length param$20;
-   param=Parameter;
-   length=length("&exp");
-   if length>=20 then length=20;
-   if substr(lowcase(param),1,length)=substr(lowcase("&exp"),1,length);
-   HR=cat(put(round(HazardRatio,0.01),8.2), ' (', cats(put(round(HRLowerCL,0.01), 8.2), '-', put(round(HRUpperCL,0.01), 8.2),')'));
-   keep param ClassVal0 Estimate StdErr HR ProbChiSq;
-   run;
-
-   proc append base=new_myresults2 data=new_myresults;
-   run;
-%end;%end;
-
-%if "&by" ne "" %then %do;
-   proc print data=p2;
-   var param ProbChiSq;
-   run;
-   proc delete data=p2;
-   run;
-%end;
-
-proc print data=new_myresults2;
-var param ClassVal0 Estimate StdErr HR ProbChiSq;
-run;
-proc delete data=new_myresults2;
-run
-%mend;
-%let class=age_group sex residence education tertile_asset marital smoke drink socialactivity livealone;
-%let covariate=age_group sex residence education tertile_asset marital smoke drink;
-%Cox(data=SHARE_change,explist=change_combined,ref=Persistent Healthy,outcomelist=PD);
-%Cox(data=SHARE_change,explist=change_combined,ref=Persistent Single,outcomelist=PD);
-%Cox(data=SHARE_change,explist=change_combined,ref=Persistent Combined,outcomelist=PD);
-
-%Cox(data=SHARE_change,explist=change_frailty,ref=Persistent Non-frailty,outcomelist=PD);
-%Cox(data=SHARE_change,explist=change_frailty,ref=Persistent Pre-frailty,outcomelist=PD);
-%Cox(data=SHARE_change,explist=change_frailty,ref=Persistent Frailty,outcomelist=PD);
-
-%Cox(data=SHARE_change,explist=change_depressive,ref=Persistent No,outcomelist=PD);
-%Cox(data=SHARE_change,explist=change_depressive,ref=Persistent Mild,outcomelist=PD);
-%Cox(data=SHARE_change,explist=change_depressive,ref=Persistent Severe,outcomelist=PD);
-
-%Cox(data=SHARE_change,explist=change_CI,ref=Persistent No,outcomelist=PD);
-%Cox(data=SHARE_change,explist=change_CI,ref=Persistent Mild,outcomelist=PD);
-%Cox(data=SHARE_change,explist=change_CI,ref=Persistent Severe,outcomelist=PD);
-

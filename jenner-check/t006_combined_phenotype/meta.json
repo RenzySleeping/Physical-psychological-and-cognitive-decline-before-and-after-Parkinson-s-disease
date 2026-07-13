@@ -1,0 +1,7 @@
+{
+  "bundle": "t006_combined_phenotype",
+  "source_file": "SAS code.sas",
+  "source_blob_sha": "b6a74661b9ce10a0863a7643cdb4f74c6077e07a",
+  "source_commit": "01e7a7190b18464890f73b0084bb678d233049ef",
+  "notes": "combinedw5 phenotype classifier (lines 272-281): the seven-way if/else that maps frailtyw5 + depressivew5 + CIw5 into the eight combined phenotypes (Physical, Physical-Psychological-Cognitive, Psychological, Cognitive, Healthy, etc.). Original lives inside the larger SHARE_cognition2 DATA step; extracted into its own DATA step reading a 10-row inline datalines mock of frailtyw5/depressivew5/CIw5 chosen so every branch fires. The mock datalines are kept inline in script.sas (autoexec is just the obs cap) so the script is self-contained and reproducible via /v1/quick. Classification logic (labels, in() membership tests, guard on non-missing) is verbatim from the source. Added PROC FREQ on combinedw5 to make each phenotype observable."
+}

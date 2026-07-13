@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_cognition",
+  "source_file": "SAS code.sas",
+  "source_blob_sha": "b6a74661b9ce10a0863a7643cdb4f74c6077e07a",
+  "source_commit": "01e7a7190b18464890f73b0084bb678d233049ef",
+  "notes": "cognition DATA step (lines 102-111): assembles verbal-fluency, immediate-recall and delayed-recall scores per SHARE wave, capping verbal fluency at 40 (if verbalwN>=40 then verbalwN=40). Original reads harmonized (proc import from a SHARE .sav on D:\\); replaced with a 4-row inline datalines mock supplying the rNverbf/rNimrc/rNdlrc columns, two of them deliberately >40 to exercise the cap. Cap logic and keep list unchanged. Added PROC PRINT of the capped verbal columns to make the cap observable."
+}

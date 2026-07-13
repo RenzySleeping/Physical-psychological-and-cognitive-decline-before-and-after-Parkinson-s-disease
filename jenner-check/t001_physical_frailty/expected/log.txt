@@ -1,0 +1,22 @@
+NOTE: Option OBS changed to 100.
+NOTE: DATA raw_physical_frailty
+
+NOTE: Processing inline DATALINES (8 lines)
+
+NOTE: Read 8 rows from DATALINES.
+NOTE: Wrote raw_physical_frailty (8 rows, 7 columns).
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA physical_frailty
+
+
+NOTE: Read 8 rows from raw_physical_frailty.
+NOTE: Wrote physical_frailty (8 rows, 13 columns).
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC FREQ
+NOTE: ODS plot written: freq_frailtyw5.spec.json
+NOTE: ODS plot written: freq_frailtyw9.spec.json
+NOTE: PROC FREQ statement used.

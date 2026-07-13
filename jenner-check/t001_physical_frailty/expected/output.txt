@@ -1,0 +1,15 @@
+The FREQ Procedure
+
+                                         Cumulative    Cumulative
+frailtyw5      Frequency    Percent     Frequency      Percent
+--------------------------------------------------------------------
+Frailty                3     37.50            3        37.50
+Non-frailty            3     37.50            6        75.00
+Pre-frailty            2     25.00            8       100.00
+
+                                         Cumulative    Cumulative
+frailtyw9      Frequency    Percent     Frequency      Percent
+--------------------------------------------------------------------
+Frailty                2     28.57            2        28.57
+Non-frailty            1     14.29            3        42.86
+Pre-frailty            4     57.14            7       100.00

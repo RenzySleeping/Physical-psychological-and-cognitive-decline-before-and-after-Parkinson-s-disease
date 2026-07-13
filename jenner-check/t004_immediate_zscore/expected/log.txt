@@ -1,0 +1,23 @@
+NOTE: Option OBS changed to 100.
+NOTE: DATA baseline
+
+NOTE: Processing inline DATALINES (8 lines)
+
+NOTE: Read 8 rows from DATALINES.
+NOTE: Wrote baseline (8 rows, 7 columns).
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC MEANS
+NOTE: Output dataset base_ref has 1 observations and 3 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA immediate_z
+
+
+NOTE: Read 8 rows from baseline.
+NOTE: Wrote immediate_z (8 rows, 7 columns).
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.

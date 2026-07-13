@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_depressive",
+  "source_file": "SAS code.sas",
+  "source_blob_sha": "b6a74661b9ce10a0863a7643cdb4f74c6077e07a",
+  "source_commit": "01e7a7190b18464890f73b0084bb678d233049ef",
+  "notes": "depressive DATA step (lines 54-100): maps the EURO-D depression score (rNeurod) into a 0/1/2 severity level per SHARE wave, using >=6, in(4,5), >=0 thresholds. Original reads harmonized (proc import from a SHARE .sav on D:\\); replaced with an 8-row inline datalines mock supplying r4eurod..r9eurod. Threshold logic and the keep list (depressive_scorew:, depressivew:) are unchanged. Added PROC FREQ on depressivew5/depressivew9 to make the levels observable."
+}

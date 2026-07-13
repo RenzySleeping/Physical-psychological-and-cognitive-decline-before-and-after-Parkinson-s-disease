@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-07-13T03:10:45.675741+00:00",
+  "_captured_run_id": "r_b0bbcfa0ebe2444582cf793879871b26",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Wrote immediate_z (8 rows, 7 columns).",
+    "NOTE: Read 8 rows from baseline.",
+    "NOTE: PROC MEANS statement used."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

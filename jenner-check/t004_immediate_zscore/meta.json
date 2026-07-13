@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_immediate_zscore",
+  "source_file": "SAS code.sas",
+  "source_blob_sha": "b6a74661b9ce10a0863a7643cdb4f74c6077e07a",
+  "source_commit": "01e7a7190b18464890f73b0084bb678d233049ef",
+  "notes": "Immediate-recall z-score step (lines 181-193): PROC MEANS captures the wave-5 reference mean/std, then a DATA step standardizes immediatew4..w9 against it using an array and `if _n_=1 then set base_ref`. Original consumes the pipeline's `baseline` dataset; replaced with an 8-row inline datalines mock supplying the immediatewN columns. Standardization formula (mem[i]-mu_base)/sd_base and the drop list are unchanged. Added a trailing PROC MEANS so the standardized columns (wave 5 -> mean 0, sd 1) are observable."
+}

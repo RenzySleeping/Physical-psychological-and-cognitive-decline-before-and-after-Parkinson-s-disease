@@ -1,0 +1,7 @@
+{
+  "bundle": "t005_phreg_frailty",
+  "source_file": "SAS code.sas",
+  "source_blob_sha": "b6a74661b9ce10a0863a7643cdb4f74c6077e07a",
+  "source_commit": "01e7a7190b18464890f73b0084bb678d233049ef",
+  "notes": "Cox proportional-hazards model for frailty (lines 382-386): the %let class macro var plus the PROC PHREG that models time_PD*new_PD(0) on frailtyw5 (ref='Non-frailty') + age + the class covariates, with param=ref, /rl and ties=efron. Original consumes SHARE_baseline built from the SHARE .sav imports; replaced with a 16-row inline datalines mock supplying time_PD, new_PD, frailtyw5, age and every &class covariate. The CLASS/MODEL statements, macro variable and options are unchanged. With 16 synthetic rows the fit is wide, but the model converges and emits the full hazard-ratio table."
+}

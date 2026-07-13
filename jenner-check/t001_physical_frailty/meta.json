@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_physical_frailty",
+  "source_file": "SAS code.sas",
+  "source_blob_sha": "b6a74661b9ce10a0863a7643cdb4f74c6077e07a",
+  "source_commit": "01e7a7190b18464890f73b0084bb678d233049ef",
+  "notes": "physical_frailty DATA step (lines 8-52): classifies frailty_indexw4..w9 into Non-frailty/Pre-frailty/Frailty across SHARE waves 4-9. Original reads raw_physical_frailty (proc import from a SHARE .sav on D:\\); replaced with an 8-row inline datalines mock supplying the frailty_indexwN columns. Classification cutoffs (<0.1, 0.1-0.21, >0.21) are unchanged from the source. Added PROC FREQ on frailtyw5/frailtyw9 to make the categorization observable."
+}
